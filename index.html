@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CA Revision Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+
+    <!-- MENU OVERLAY -->
+    <div id="menuOverlay" class="menu-overlay hidden" role="dialog" aria-modal="true" aria-label="Options menu">
+      <div class="menu-panel">
+        <button class="menu-close" id="menuCloseBtn" aria-label="Close menu">✕</button>
+        <h2 class="menu-title">Options</h2>
+        <nav class="menu-nav">
+          <button class="menu-item" data-page="home">
+            <span class="menu-icon">🏠</span><span>Home</span>
+          </button>
+          <button class="menu-item" data-page="allLogs">
+            <span class="menu-icon">📋</span><span>View All Logs</span>
+          </button>
+          <button class="menu-item" data-page="upcoming">
+            <span class="menu-icon">📅</span><span>Upcoming Revisions</span>
+          </button>
+          <button class="menu-item" data-page="backup">
+            <span class="menu-icon">💾</span><span>Backup &amp; Import</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div id="editOverlay" class="menu-overlay hidden" role="dialog" aria-modal="true" aria-label="Edit log entry">
+      <div class="edit-panel">
+        <div class="edit-header">
+          <h2>Edit Study Log</h2>
+          <button class="menu-close" id="editCloseBtn" aria-label="Close">✕</button>
+        </div>
+        <form id="editForm" class="study-form">
+          <div class="field">
+            <label for="editSubject">Subject</label>
+            <select id="editSubject" name="subject" required><option value="">Select subject</option></select>
+          </div>
+          <div class="field">
+            <label for="editChapter">Chapter</label>
+            <select id="editChapter" name="chapter" required disabled><option value="">Select subject first</option></select>
+          </div>
+          <div id="editStandardField" class="field hidden">
+            <label for="editStandard">Standard</label>
+            <select id="editStandard" name="standard" disabled><option value="">No standard needed</option></select>
+          </div>
+          <div class="field">
+            <label for="editTopic">Topic</label>
+            <input id="editTopic" name="topic" type="text" required>
+          </div>
+          <div id="editCustomChapterField" class="field field-wide hidden">
+            <label for="editChapterCustom">Custom chapter</label>
+            <input id="editChapterCustom" name="chapterCustom" type="text">
+          </div>
+          <div class="field field-wide">
+            <label for="editConcept">Concept</label>
+            <textarea id="editConcept" name="concept" required></textarea>
+          </div>
+          <div class="edit-actions">
+            <button class="primary-button" type="submit">Save changes</button>
+            <button class="secondary-button" type="button" id="editCancelBtn">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PAGE: HOME -->
+    <div id="page-home" class="page active">
+      <main class="app-shell">
+        <header class="hero">
+          <div class="hero-copy">
+            <button class="menu-toggle" id="menuBtn" aria-label="Open menu">☰ Menu</button>
+            <p class="eyebrow">CA exam study planner</p>
+            <h1>Revision Tracker</h1>
+            <p class="hero-text">Log today's study, stay on top of revision cycles, and keep every topic visible until it is truly done.</p>
+          </div>
+          <div class="hero-side">
+            <blockquote class="quote-card">
+              <p>"Consistency turns revision into confidence."</p>
+            </blockquote>
+            <div class="date-control">
+              <label for="courseLevel">Course level</label>
+              <select id="courseLevel">
+                <option value="Final">CA Final</option>
+                <option value="Intermediate">CA Intermediate</option>
+              </select>
+            </div>
+            <div class="date-control">
+              <label for="studyDate">Dashboard date</label>
+              <input id="studyDate" type="date">
+            </div>
+          </div>
+        </header>
+
+        <section class="summary-grid" aria-label="Study summary">
+          <article class="metric">
+            <span>Study entries (today)</span>
+            <strong id="topicsCount">0</strong>
+          </article>
+          <article class="metric">
+            <span>Due today</span>
+            <strong id="dueCount">0</strong>
+          </article>
+          <article class="metric">
+            <span>Completed revisions</span>
+            <strong id="doneCount">0</strong>
+          </article>
+          <article class="metric">
+            <span>Pending revisions</span>
+            <strong id="pendingCount">0</strong>
+          </article>
+        </section>
+
+        <section class="panel log-panel" aria-labelledby="logHeading">
+          <div class="panel-heading log-heading">
+            <div>
+              <h2 id="logHeading">Daily study log <span id="logDateLabel" class="log-date-label"></span></h2>
+              <p>Showing entries for the selected date only. Revisions are created for day 1, 7, 21, and 30.</p>
+            </div>
+          </div>
+
+          <form id="studyForm" class="study-form">
+            <div class="field">
+              <label for="subject">Subject</label>
+              <select id="subject" name="subject" required>
+                <option value="">Select subject</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="chapter">Chapter</label>
+              <select id="chapter" name="chapter" required disabled>
+                <option value="">Select subject first</option>
+              </select>
+            </div>
+            <div id="standardField" class="field hidden">
+              <label for="standard">Standard</label>
+              <select id="standard" name="standard" disabled>
+                <option value="">No standard needed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="topic">Topic</label>
+              <input id="topic" name="topic" type="text" placeholder="Admission of partner" required>
+            </div>
+            <div id="customChapterField" class="field field-wide hidden">
+              <label for="chapterCustom">Custom chapter</label>
+              <input id="chapterCustom" name="chapterCustom" type="text" placeholder="Type the chapter name">
+            </div>
+            <div class="field field-wide">
+              <label for="concept">Concept</label>
+              <textarea id="concept" name="concept" placeholder="Goodwill treatment, sacrificing ratio, revaluation entries" required></textarea>
+            </div>
+            <button class="primary-button" type="submit">Add study log</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Subject</th><th>Ch. No.</th><th>Chapter</th>
+                  <th>Std. Code</th><th>Standard Name</th><th>Topic</th>
+                  <th>Concept</th><th>Revisions</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="studyTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="workspace-block">
+          <section id="revisePanel" class="panel active" aria-labelledby="reviseHeading">
+            <div class="panel-heading">
+              <div>
+                <h2 id="reviseHeading">Revision dashboard</h2>
+                <p>All pending revisions as of today's date. Mark done to clear them.</p>
+              </div>
+              <div class="panel-heading-actions">
+                <div class="quick-filters" aria-label="Revision filters">
+                  <button class="chip active" type="button" data-filter="all">All</button>
+                  <button class="chip" type="button" data-filter="overdue">Overdue</button>
+                  <button class="chip" type="button" data-filter="today">Today</button>
+                </div>
+                <button class="secondary-button refresh-btn" type="button" id="refreshRevisions">↺ Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Due Date</th><th>Day</th><th>Subject</th><th>Chapter</th>
+                    <th>Topic</th><th>Concept</th><th>Status</th><th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="revisionTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <footer class="page-footer">
+          <p>Developed by Maheen Abdul Vahid • Instagram: @mentor.maheen</p>
+        </footer>
+      </main>
+    </div>
+
+    <!-- PAGE: ALL LOGS -->
+    <div id="page-allLogs" class="page">
+      <div class="app-shell">
+        <div class="page-topbar">
+          <button class="home-btn" data-page="home">← Home</button>
+          <h1 class="page-title">All Study Logs &amp; Progress</h1>
+        </div>
+
+        <!-- Shared filters -->
+        <div class="filter-bar panel">
+          <div class="filter-row">
+            <div class="field">
+              <label for="allLogsSubjectFilter">Subject</label>
+              <select id="allLogsSubjectFilter"><option value="">All subjects</option></select>
+            </div>
+            <div class="field">
+              <label for="allLogsDateFrom">From date</label>
+              <input id="allLogsDateFrom" type="date">
+            </div>
+            <div class="field">
+              <label for="allLogsDateTo">To date</label>
+              <input id="allLogsDateTo" type="date">
+            </div>
+            <div class="field">
+              <label for="allLogsSearch">Search topic / chapter / concept</label>
+              <input id="allLogsSearch" type="text" placeholder="Type to search…">
+            </div>
+            <button class="secondary-button" id="allLogsClear" type="button">Clear filters</button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <nav class="tabs" aria-label="All logs views" style="margin-top:12px;">
+          <button class="tab-button active" type="button" data-alltab="logs">Study Logs</button>
+          <button class="tab-button" type="button" data-alltab="progress">Topic Progress</button>
+        </nav>
+
+        <!-- Study Logs tab -->
+        <div id="allLogsLogsPanel" class="panel active">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Subject</th><th>Ch. No.</th><th>Chapter</th>
+                  <th>Std. Code</th><th>Standard Name</th><th>Topic</th>
+                  <th>Concept</th><th>Revisions</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="allLogsTable"></tbody>
+            </table>
+          </div>
+          <p id="allLogsCount" class="filter-count"></p>
+        </div>
+
+        <!-- Topic Progress tab -->
+        <div id="allLogsProgressPanel" class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Studied On</th><th>Topic</th><th>Subject</th><th>Chapter</th>
+                  <th>Day 1</th><th>Day 7</th><th>Day 21</th><th>Day 30</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="allLogsProgressTable"></tbody>
+            </table>
+          </div>
+          <p id="allLogsProgressCount" class="filter-count"></p>
+        </div>
+
+        <footer class="page-footer"><p>Developed by Maheen Abdul Vahid • Instagram: @mentor.maheen</p></footer>
+      </div>
+    </div>
+
+    <!-- PAGE: UPCOMING REVISIONS -->
+    <div id="page-upcoming" class="page">
+      <div class="app-shell">
+        <div class="page-topbar">
+          <button class="home-btn" data-page="home">← Home</button>
+          <h1 class="page-title">Pending Revisions</h1>
+        </div>
+        <div class="filter-bar panel">
+          <div class="filter-row">
+            <div class="field">
+              <label for="upcomingSubjectFilter">Subject</label>
+              <select id="upcomingSubjectFilter"><option value="">All subjects</option></select>
+            </div>
+            <div class="field">
+              <label for="upcomingStatus">Status</label>
+              <select id="upcomingStatus">
+                <option value="pending" selected>Pending (not done)</option>
+                <option value="overdue">Overdue only</option>
+                <option value="today">Due today</option>
+                <option value="future">Future (not yet due)</option>
+                <option value="done">Done</option>
+                <option value="all">All revisions</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="upcomingDateFrom">Due from</label>
+              <input id="upcomingDateFrom" type="date">
+            </div>
+            <div class="field">
+              <label for="upcomingDateTo">Due to</label>
+              <input id="upcomingDateTo" type="date">
+            </div>
+            <div class="field">
+              <label for="upcomingSearch">Search topic / chapter</label>
+              <input id="upcomingSearch" type="text" placeholder="Type to search…">
+            </div>
+            <button class="secondary-button" id="upcomingClear" type="button">Clear filters</button>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:12px;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Due Date</th><th>Day</th><th>Subject</th><th>Chapter</th>
+                  <th>Topic</th><th>Studied On</th><th>Status</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="upcomingTable"></tbody>
+            </table>
+          </div>
+          <p id="upcomingCount" class="filter-count"></p>
+        </div>
+        <footer class="page-footer"><p>Developed by Maheen Abdul Vahid • Instagram: @mentor.maheen</p></footer>
+      </div>
+    </div>
+
+    <!-- PAGE: BACKUP -->
+    <div id="page-backup" class="page">
+      <div class="app-shell">
+        <div class="page-topbar">
+          <button class="home-btn" data-page="home">← Home</button>
+          <h1 class="page-title">Backup &amp; Import</h1>
+        </div>
+        <section class="panel backup-panel" style="display:block;" aria-labelledby="backupHeading">
+          <div class="panel-heading backup-heading">
+            <div>
+              <h2 id="backupHeading">Backup your study data</h2>
+              <p>This tracker saves data in your browser. If you clear browser data, change device, or use another browser, your entries can be lost unless you keep a backup file.</p>
+            </div>
+          </div>
+          <div class="backup-grid">
+            <article class="backup-card">
+              <h3>How to back up</h3>
+              <ol class="backup-steps">
+                <li>Click <strong>Export backup</strong>.</li>
+                <li>A backup file will download to your device.</li>
+                <li>Keep that file safely in Drive, email, or another folder.</li>
+                <li>Take a fresh backup every few days or after a major study update.</li>
+              </ol>
+            </article>
+            <article class="backup-card">
+              <h3>How to restore</h3>
+              <ol class="backup-steps">
+                <li>Open this same website on any device.</li>
+                <li>Click <strong>Import backup</strong>.</li>
+                <li>Select the saved backup file.</li>
+                <li>Your study logs, revisions, and course data will be restored.</li>
+              </ol>
+            </article>
+          </div>
+          <div class="backup-actions">
+            <button id="exportBackupButton" class="primary-button" type="button">Export backup</button>
+            <button id="importBackupButton" class="secondary-button" type="button">Import backup</button>
+            <input id="importBackupInput" type="file" accept=".json,application/json" hidden>
+          </div>
+          <p id="backupStatus" class="backup-status">Recommended: take a backup at least once every week.</p>
+        </section>
+        <footer class="page-footer"><p>Developed by Maheen Abdul Vahid • Instagram: @mentor.maheen</p></footer>
+      </div>
+    </div>
+
+    <template id="emptyTemplate">
+      <div class="empty-state">
+        <strong></strong>
+        <p></p>
+      </div>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
